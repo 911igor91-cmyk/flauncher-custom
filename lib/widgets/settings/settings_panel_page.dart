@@ -16,123 +16,58 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import 'package:flauncher/providers/apps_service.dart';
-import 'package:flauncher/providers/settings_service.dart';
-import 'package:flauncher/widgets/ensure_visible.dart';
+import 'package:flauncher/widgets/right_panel_dialog.dart';
 import 'package:flauncher/widgets/settings/applications_panel_page.dart';
 import 'package:flauncher/widgets/settings/categories_panel_page.dart';
-import 'package:flauncher/widgets/settings/flauncher_about_dialog.dart';
+import 'package:flauncher/widgets/settings/category_panel_page.dart';
+import 'package:flauncher/widgets/settings/gradient_panel_page.dart';
+import 'package:flauncher/widgets/settings/settings_panel_page.dart';
 import 'package:flauncher/widgets/settings/wallpaper_panel_page.dart';
 import 'package:flutter/material.dart';
-import 'package:package_info_plus/package_info_plus.dart';
-import 'package:provider/provider.dart';
 
-class SettingsPanelPage extends StatelessWidget {
-  static const String routeName = "settings_panel";
+class SettingsPanel extends StatefulWidget {
+  final String? initialRoute;
+
+  const SettingsPanel({Key? key, this.initialRoute}) : super(key: key);
 
   @override
-  Widget build(BuildContext context) => Consumer<SettingsService>(
-        builder: (context, settingsService, __) => SingleChildScrollView(
-          child: Column(
-            children: [
-              Text("Settings", style: Theme.of(context).textTheme.titleLarge),
-              Divider(),
-              EnsureVisible(
-                alignment: 0.5,
-                child: TextButton(
-                  child: Row(
-                    children: [
-                      Icon(Icons.apps),
-                      Container(width: 8),
-                      Text("Applications", style: Theme.of(context).textTheme.bodyMedium),
-                    ],
-                  ),
-                  onPressed: () => Navigator.of(context).pushNamed(ApplicationsPanelPage.routeName),
-                ),
-              ),
-              TextButton(
-                child: Row(
-                  children: [
-                    Icon(Icons.category),
-                    Container(width: 8),
-                    Text("Categories", style: Theme.of(context).textTheme.bodyMedium),
-                  ],
-                ),
-                onPressed: () => Navigator.of(context).pushNamed(CategoriesPanelPage.routeName),
-              ),
-              TextButton(
-                child: Row(
-                  children: [
-                    Icon(Icons.wallpaper_outlined),
-                    Container(width: 8),
-                    Text("Wallpaper", style: Theme.of(context).textTheme.bodyMedium),
-                  ],
-                ),
-                onPressed: () => Navigator.of(context).pushNamed(WallpaperPanelPage.routeName),
-              ),
-              Divider(),
-              TextButton(
-                child: Row(
-                  children: [
-                    Icon(Icons.settings_outlined),
-                    Container(width: 8),
-                    Text("Android settings", style: Theme.of(context).textTheme.bodyMedium),
-                  ],
-                ),
-                onPressed: () => context.read<AppsService>().openSettings(),
-              ),
-              Divider(),
-              SwitchListTile(
-                contentPadding: EdgeInsets.symmetric(horizontal: 8),
-                value: settingsService.use24HourTimeFormat,
-                onChanged: (value) => settingsService.setUse24HourTimeFormat(value),
-                title: Text("Use 24-hour time format"),
-                dense: true,
-              ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.symmetric(horizontal: 8),
-                value: settingsService.appHighlightAnimationEnabled,
-                onChanged: (value) => settingsService.setAppHighlightAnimationEnabled(value),
-                title: Text("App card highlight animation"),
-                dense: true,
-              ),
-              Divider(),
-              SwitchListTile(
-                contentPadding: EdgeInsets.symmetric(horizontal: 8),
-                value: settingsService.crashReportsEnabled,
-                onChanged: (value) => settingsService.setCrashReportsEnabled(value),
-                title: Text("Crash Reporting"),
-                dense: true,
-                subtitle: Text("Automatically send crash reports through Firebase Crashlytics."),
-              ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.symmetric(horizontal: 8),
-                value: settingsService.analyticsEnabled,
-                onChanged: (value) => settingsService.setAnalyticsEnabled(value),
-                title: Text("Analytics Reporting"),
-                dense: true,
-                subtitle: Text("Share analytics data through Firebase Analytics."),
-              ),
-              Divider(),
-              TextButton(
-                child: Row(
-                  children: [
-                    Icon(Icons.info_outline),
-                    Container(width: 8),
-                    Text("About FLauncher", style: Theme.of(context).textTheme.bodyMedium),
-                  ],
-                ),
-                onPressed: () => showDialog(
-                  context: context,
-                  builder: (_) => FutureBuilder<PackageInfo>(
-                    future: PackageInfo.fromPlatform(),
-                    builder: (context, snapshot) => snapshot.connectionState == ConnectionState.done
-                        ? FLauncherAboutDialog(packageInfo: snapshot.data!)
-                        : Container(),
-                  ),
-                ),
-              ),
-            ],
+  State<SettingsPanel> createState() => _SettingsPanelState();
+}
+
+class _SettingsPanelState extends State<SettingsPanel> {
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
+
+  @override
+  Widget build(BuildContext context) => WillPopScope(
+        onWillPop: () async => !await _navigatorKey.currentState!.maybePop(),
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          body: RightPanelDialog(
+            width: 350,
+            child: Navigator(
+              key: _navigatorKey,
+              initialRoute: widget.initialRoute ?? SettingsPanelPage.routeName,
+              onGenerateRoute: (settings) {
+                switch (settings.name) {
+                  case SettingsPanelPage.routeName:
+                    return MaterialPageRoute(builder: (_) => SettingsPanelPage());
+                  case WallpaperPanelPage.routeName:
+                    return MaterialPageRoute(builder: (_) => WallpaperPanelPage());
+                  case GradientPanelPage.routeName:
+                    return MaterialPageRoute(builder: (_) => GradientPanelPage());
+                  case ApplicationsPanelPage.routeName:
+                    return MaterialPageRoute(builder: (_) => ApplicationsPanelPage());
+                  case CategoriesPanelPage.routeName:
+                    return MaterialPageRoute(builder: (_) => CategoriesPanelPage());
+                  case CategoryPanelPage.routeName:
+                    return MaterialPageRoute(
+                      builder: (_) => CategoryPanelPage(categoryId: settings.arguments! as int),
+                    );
+                  default:
+                    throw ArgumentError.value(settings.name, "settings.name", "Route not supported.");
+                }
+              },
+            ),
           ),
         ),
       );
