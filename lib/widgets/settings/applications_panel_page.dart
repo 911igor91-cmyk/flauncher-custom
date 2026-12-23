@@ -32,7 +32,7 @@ class ApplicationsPanelPage extends StatefulWidget {
 }
 
 class _ApplicationsPanelPageState extends State<ApplicationsPanelPage> {
-  String _title = "TV Applications";
+  String _title = "Приложения ТВ";
 
   @override
   Widget build(BuildContext context) => DefaultTabController(
@@ -47,13 +47,13 @@ class _ApplicationsPanelPageState extends State<ApplicationsPanelPage> {
                 onTap: (index) {
                   switch (index) {
                     case 0:
-                      setState(() => {_title = "TV Applications"});
+                      setState(() => {_title = "Приложения ТВ"});
                       break;
                     case 1:
-                      setState(() => {_title = "Non-TV Applications"});
+                      setState(() => {_title = "Сторонние приложения"});
                       break;
                     case 2:
-                      setState(() => {_title = "Hidden Applications"});
+                      setState(() => {_title = "Скрытые приложения"});
                       break;
                     default:
                       throw ArgumentError.value(index, "index");
