@@ -29,16 +29,16 @@ class AddCategoryDialog extends StatelessWidget {
   Widget build(BuildContext context) => SimpleDialog(
         insetPadding: EdgeInsets.only(bottom: 120),
         contentPadding: EdgeInsets.all(24),
-        title: Text(initialValue != null ? "Rename Category" : "Add Category"),
+        title: Text(initialValue != null ? "Переименовать категорию" : "Добавить категорию"),
         children: [
           TextFormField(
             autofocus: true,
             initialValue: initialValue,
-            decoration: InputDecoration(labelText: "Name"),
-            validator: (value) => value!.trim().isEmpty ? "Must not be empty" : null,
+            decoration: InputDecoration(labelText: "Название"),
+            validator: (value) => value!.trim().isEmpty ? "Не может быть пустым" : null,
             autovalidateMode: AutovalidateMode.always,
             keyboardType: TextInputType.text,
-            textCapitalization: TextCapitalization.sentences,
+            textCapitalization: TextCapitalization.none,
             onFieldSubmitted: (value) {
               if (value.trim().isNotEmpty) {
                 Navigator.of(context).pop(value);
