@@ -43,6 +43,34 @@ class WallpaperPanelPage extends StatelessWidget {
           TextButton(
             child: Row(
               children: [
+                Icon(Icons.image_outlined),
+                Container(width: 8),
+                Text("Встроенные обои", style: Theme.of(context).textTheme.bodyMedium),
+              ],
+            ),
+            onPressed: () async {
+              try {
+                await context.read<WallpaperService>().useBundledWallpaper();
+                Navigator.of(context).pop();
+              } catch (e) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    duration: Duration(seconds: 8),
+                    content: Row(
+                      children: [
+                        Icon(Icons.error_outline, color: Colors.red),
+                        SizedBox(width: 8),
+                        Expanded(child: Text("Не удалось загрузить встроенные обои: $e")),
+                      ],
+                    ),
+                  ),
+                );
+              }
+            },
+          ),
+          TextButton(
+            child: Row(
+              children: [
                 Icon(Icons.insert_drive_file_outlined),
                 Container(width: 8),
                 Text("Свой файл", style: Theme.of(context).textTheme.bodyMedium),

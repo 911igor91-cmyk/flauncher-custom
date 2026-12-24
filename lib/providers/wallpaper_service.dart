@@ -23,6 +23,7 @@ import 'package:flauncher/providers/settings_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:flutter/services.dart' show rootBundle;
 
 
 class WallpaperService extends ChangeNotifier {
@@ -67,6 +68,15 @@ class WallpaperService extends ChangeNotifier {
       await _settingsService.setUnsplashAuthor(null);
       notifyListeners();
     }
+  }
+
+  Future<void> useBundledWallpaper() async {
+    final data = await rootBundle.load('assets/wallpaper.png');
+    final bytes = data.buffer.asUint8List();
+    await _wallpaperFile.writeAsBytes(bytes);
+    _wallpaper = bytes;
+    await _settingsService.setUnsplashAuthor(null);
+    notifyListeners();
   }
 
   Future<void> setGradient(FLauncherGradient fLauncherGradient) async {
